@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<!--
+  ============================================
+  MULTI-LLM CHAT INTERFACE
+  ============================================
+  
+  A simple web application to interact with multiple AI models simultaneously.
+  
+  TUTORIAL OVERVIEW:
+  - This HTML file provides the structure (skeleton) of our app
+  - CSS (styles.css) provides the styling (appearance)
+  - JavaScript (app.js) provides the functionality (behavior)
+  
+  LEARNING CONCEPTS:
+  - Semantic HTML5 elements
+  - Accessibility best practices
+  - Progressive enhancement
+  - Single Page Application (SPA) structure
+-->
+<html lang="en">
+<head>
+  <!-- ============================================
+       META TAGS
+       ============================================
+       These provide information about the document
+  -->
+  <meta charset="UTF-8">
+  <!-- Makes the app responsive on mobile devices -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO: Description shown in search results -->
+  <meta name="description" content="Chat with multiple AI models (ChatGPT, Claude, Gemini) simultaneously">
+  <!-- Browser tab title -->
+  <title>Multi-LLM Chat Interface</title>
+  
+  <!-- Link to our external CSS file -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <!-- ============================================
+       MAIN APP CONTAINER
+       ============================================
+       The #app div wraps our entire application
+       Using an ID allows us to easily reference it in JavaScript
+  -->
+  <div id="app">
+    
+    <!-- ============================================
+         HEADER SECTION
+         ============================================
+         Contains the app title and settings button
+    -->
+    <header class="header">
+      <h1>
+        <!-- You can add an emoji or icon here -->
+        🤖 Multi-LLM Chat
+      </h1>
+      <!-- Button to open settings panel -->
+      <button class="settings-btn" id="openSettingsBtn">
+        ⚙️ Settings
+      </button>
+    </header>
+
+    <!-- ============================================
+         SETTINGS PANEL (Modal)
+         ============================================
+         Hidden by default, shown when settings button is clicked
+         This is where users enter their API keys
+    -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-content">
+        <h2>API Settings</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">
+          Enter your API keys below. They will be stored securely in your browser.
+        </p>
+
+        <!-- OPENAI API KEY -->
+        <div class="form-group">
+          <label for="openaiKey">OpenAI API Key (ChatGPT)</label>
+          <input 
+            type="password" 
+            id="openaiKey" 
+            placeholder="sk-..."
+            autocomplete="off"
+          >
+          <p class="form-help">
+            Get your key from <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI Platform</a>
+          </p>
+        </div>
+
+        <!-- ANTHROPIC API KEY -->
+        <div class="form-group">
+          <label for="anthropicKey">Anthropic API Key (Claude)</label>
+          <input 
+            type="password" 
+            id="anthropicKey" 
+            placeholder="sk-ant-..."
+            autocomplete="off"
+          >
+          <p class="form-help">
+            Get your key from <a href="https://console.anthropic.com/settings/keys" target="_blank">Anthropic Console</a>
+          </p>
+        </div>
+
+        <!-- GOOGLE API KEY -->
+        <div class="form-group">
+          <label for="googleKey">Google API Key (Gemini)</label>
+          <input 
+            type="password" 
+            id="googleKey" 
+            placeholder="AIza..."
+            autocomplete="off"
+          >
+          <p class="form-help">
+            Get your key from <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a>
+          </p>
+        </div>
+
+        <!-- Close button -->
+        <button class="close-settings-btn" id="closeSettingsBtn">
+          Save & Close
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================
+         MAIN CONTAINER
+         ============================================
+         Contains the model toggles, chat panels, and input area
+    -->
+    <main class="container">
+      
+      <!-- ============================================
+           MODEL TOGGLES
+           ============================================
+           Allow users to enable/disable specific models
+      -->
+      <div class="model-toggles">
+        <!-- ChatGPT Toggle -->
+        <div class="toggle-item active" data-model="chatgpt">
+          <input 
+            type="checkbox" 
+            id="toggleChatGPT" 
+            checked
+          >
+          <label for="toggleChatGPT">ChatGPT</label>
+        </div>
+
+        <!-- Claude Toggle -->
+        <div class="toggle-item active" data-model="claude">
+          <input 
+            type="checkbox" 
+            id="toggleClaude" 
+            checked
+          >
+          <label for="toggleClaude">Claude</label>
+        </div>
+
+        <!-- Gemini Toggle (Disabled for now) -->
+        <div class="toggle-item" data-model="gemini">
+          <input 
+            type="checkbox" 
+            id="toggleGemini"
+          >
+          <label for="toggleGemini">Gemini (Coming Soon)</label>
+        </div>
+      </div>
+
+      <!-- ============================================
+           CHAT PANELS GRID
+           ============================================
+           Three panels side-by-side (responsive)
+           Each panel shows messages from one AI model
+      -->
+      <div class="chat-panels">
+        
+        <!-- CHATGPT PANEL -->
+        <div class="chat-panel" id="chatgptPanel">
+          <div class="panel-header">
+            <span class="model-name">ChatGPT (GPT-4)</span>
+            <div class="status-indicator" id="chatgptStatus"></div>
+          </div>
+          <div class="messages" id="chatgptMessages">
+            <!-- Messages will be added here dynamically by JavaScript -->
+          </div>
+        </div>
+
+        <!-- CLAUDE PANEL -->
+        <div class="chat-panel" id="claudePanel">
+          <div class="panel-header">
+            <span class="model-name">Claude (Sonnet 4.5)</span>
+            <div class="status-indicator" id="claudeStatus"></div>
+          </div>
+          <div class="messages" id="claudeMessages">
+            <!-- Messages will be added here dynamically by JavaScript -->
+          </div>
+        </div>
+
+        <!-- GEMINI PANEL -->
+        <div class="chat-panel" id="geminiPanel">
+          <div class="panel-header">
+            <span class="model-name">Gemini (Pro)</span>
+            <div class="status-indicator" id="geminiStatus"></div>
+          </div>
+          <div class="messages" id="geminiMessages">
+            <!-- Messages will be added here dynamically by JavaScript -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============================================
+           INPUT AREA
+           ============================================
+           Where users type their messages and control the app
+      -->
+      <div class="input-area">
+        <div class="input-container">
+          <!-- Text input for user messages -->
+          <textarea 
+            id="messageInput" 
+            placeholder="Type your message here... (Press Enter to send, Shift+Enter for new line)"
+            rows="2"
+          ></textarea>
+          
+          <!-- Action buttons -->
+          <div class="input-actions">
+            <!-- Send button -->
+            <button class="btn btn-primary" id="sendBtn">
+              📤 Send
+            </button>
+            
+            <!-- Save conversation button -->
+            <button class="btn btn-secondary" id="saveBtn">
+              💾 Save
+            </button>
+            
+            <!-- Export conversation button -->
+            <button class="btn btn-secondary" id="exportBtn">
+              📥 Export
+            </button>
+            
+            <!-- Clear all conversations button -->
+            <button class="btn btn-secondary" id="clearBtn">
+              🗑️ Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ============================================
+       JAVASCRIPT
+       ============================================
+       Link to our external JavaScript file
+       The 'defer' attribute ensures the script runs after HTML is parsed
+  -->
+  <script src="app.js" defer></script>
+
+  <!--
+    ============================================
+    NOTES FOR LEARNERS:
+    ============================================
+    
+    1. HTML STRUCTURE:
+       - We use semantic HTML5 elements (header, main, etc.)
+       - IDs are used for unique elements we'll reference in JavaScript
+       - Classes are used for styling and reusable components
+    
+    2. ACCESSIBILITY:
+       - Labels are associated with inputs using 'for' attribute
+       - Placeholder text provides hints to users
+       - Semantic HTML helps screen readers
+    
+    3. PROGRESSIVE ENHANCEMENT:
+       - The app works even if CSS fails to load (basic functionality)
+       - JavaScript adds interactivity on top of solid HTML foundation
+    
+    4. PERFORMANCE:
+       - CSS and JS are external files (browser can cache them)
+       - 'defer' attribute on script prevents blocking HTML parsing
+    
+    5. MAINTENANCE:
+       - Clear structure with comments makes it easy to modify
+       - Separation of concerns: HTML (structure), CSS (style), JS (behavior)
+  -->
+
+</body>
+</html>

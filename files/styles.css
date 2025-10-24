@@ -1,0 +1,655 @@
+/**
+ * ============================================
+ * MULTI-LLM CHAT - STYLES.CSS
+ * ============================================
+ * 
+ * This file contains all the styling for our multi-LLM chat interface.
+ * We're using modern CSS with flexbox and grid for responsive layouts.
+ * 
+ * LEARNING NOTES:
+ * - CSS variables (custom properties) make theming easy
+ * - Flexbox is great for one-dimensional layouts
+ * - Grid is perfect for two-dimensional layouts
+ * - Mobile-first responsive design approach
+ */
+
+/* ============================================
+   ROOT VARIABLES (CSS Custom Properties)
+   ============================================
+   These are reusable values we can reference throughout our CSS.
+   Benefits: Easy to maintain and change themes
+*/
+:root {
+  /* Color Palette */
+  --primary-color: #2563eb;        /* Blue for primary actions */
+  --secondary-color: #64748b;      /* Gray for secondary elements */
+  --success-color: #10b981;        /* Green for success states */
+  --danger-color: #ef4444;         /* Red for errors/warnings */
+  --warning-color: #f59e0b;        /* Orange for warnings */
+  
+  /* Background Colors */
+  --bg-primary: #ffffff;           /* Main background */
+  --bg-secondary: #f8fafc;         /* Secondary background */
+  --bg-tertiary: #f1f5f9;          /* Tertiary background */
+  --bg-dark: #1e293b;              /* Dark backgrounds */
+  
+  /* Text Colors */
+  --text-primary: #0f172a;         /* Main text color */
+  --text-secondary: #475569;       /* Secondary text */
+  --text-light: #94a3b8;           /* Light text */
+  --text-on-dark: #f8fafc;         /* Text on dark backgrounds */
+  
+  /* Border and Shadow */
+  --border-color: #e2e8f0;         /* Border color */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  
+  /* Spacing System (8px base) */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Courier New', monospace;
+  
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+}
+
+/* ============================================
+   RESET AND BASE STYLES
+   ============================================
+   These styles normalize browser defaults and set base styles
+*/
+
+/* Box-sizing: border-box makes width/height calculations easier */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Base body styles */
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+  line-height: 1.6;
+  /* Prevent text selection of UI elements */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Make sure our app takes full viewport height */
+#app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ============================================
+   HEADER STYLES
+   ============================================
+*/
+.header {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #1e40af 100%);
+  color: var(--text-on-dark);
+  padding: var(--spacing-md) var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+  /* Flexbox for horizontal layout */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  /* Prevent header from shrinking */
+  flex-shrink: 0;
+}
+
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* Settings button in header */
+.settings-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--text-on-dark);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all var(--transition-base);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.settings-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+/* ============================================
+   SETTINGS PANEL (Modal Overlay)
+   ============================================
+*/
+.settings-panel {
+  /* Hidden by default */
+  display: none;
+  /* Fixed positioning to cover entire screen */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  /* Center the modal */
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  /* Smooth fade-in animation */
+  animation: fadeIn var(--transition-base);
+}
+
+.settings-panel.active {
+  display: flex;
+}
+
+.settings-content {
+  background: var(--bg-primary);
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: slideUp var(--transition-slow);
+}
+
+.settings-content h2 {
+  margin-bottom: var(--spacing-lg);
+  color: var(--text-primary);
+}
+
+/* Form group styling */
+.form-group {
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  transition: border-color var(--transition-fast);
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Help text under inputs */
+.form-help {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  margin-top: var(--spacing-xs);
+}
+
+.form-help a {
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+.form-help a:hover {
+  text-decoration: underline;
+}
+
+/* Close button */
+.close-settings-btn {
+  width: 100%;
+  padding: var(--spacing-md);
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all var(--transition-base);
+}
+
+.close-settings-btn:hover {
+  background: #1e40af;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ============================================
+   MAIN CHAT CONTAINER
+   ============================================
+*/
+.container {
+  /* Take up all remaining space */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--spacing-md);
+  gap: var(--spacing-md);
+}
+
+/* ============================================
+   MODEL TOGGLES
+   ============================================
+*/
+.model-toggles {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.toggle-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  user-select: none;
+}
+
+.toggle-item:hover {
+  background: var(--bg-secondary);
+  transform: translateY(-1px);
+}
+
+.toggle-item.active {
+  background: var(--primary-color);
+  color: white;
+}
+
+.toggle-item input[type="checkbox"] {
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+}
+
+.toggle-item label {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* ============================================
+   CHAT PANELS (Grid Layout)
+   ============================================
+*/
+.chat-panels {
+  /* CSS Grid for flexible layout */
+  display: grid;
+  /* Responsive columns: 1 column on mobile, 3 on desktop */
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-md);
+  /* Take remaining space and allow scrolling */
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Individual chat panel */
+.chat-panel {
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Subtle border */
+  border: 1px solid var(--border-color);
+  transition: box-shadow var(--transition-base);
+}
+
+.chat-panel:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Panel header with model name */
+.panel-header {
+  padding: var(--spacing-md);
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.model-name {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+/* Status indicator (online/offline) */
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--success-color);
+}
+
+.status-indicator.inactive {
+  background: var(--text-light);
+}
+
+/* Messages container (scrollable area) */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Custom scrollbar styling */
+.messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.messages::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+.messages::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: var(--radius-full);
+}
+
+.messages::-webkit-scrollbar-thumb:hover {
+  background: var(--text-light);
+}
+
+/* Individual message bubbles */
+.message {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  max-width: 100%;
+  word-wrap: break-word;
+  animation: slideIn var(--transition-base);
+}
+
+.message.user {
+  background: var(--primary-color);
+  color: white;
+  align-self: flex-end;
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.message.assistant {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  align-self: flex-start;
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+.message.error {
+  background: #fee2e2;
+  color: var(--danger-color);
+  border-left: 3px solid var(--danger-color);
+}
+
+/* Loading indicator */
+.loading {
+  display: flex;
+  gap: 4px;
+  padding: var(--spacing-sm);
+}
+
+.loading-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--text-light);
+  animation: pulse 1.4s infinite ease-in-out;
+}
+
+.loading-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loading-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* ============================================
+   INPUT AREA
+   ============================================
+*/
+.input-area {
+  padding: var(--spacing-md);
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.input-container {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: flex-end;
+}
+
+#messageInput {
+  flex: 1;
+  padding: var(--spacing-md);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-family: var(--font-sans);
+  resize: vertical;
+  min-height: 50px;
+  max-height: 150px;
+  transition: border-color var(--transition-fast);
+}
+
+#messageInput:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Action buttons container */
+.input-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.btn {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all var(--transition-base);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1e40af;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-secondary);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================
+*/
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%, 80%, 100% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================
+*/
+
+/* Tablet and below */
+@media (max-width: 768px) {
+  .header h1 {
+    font-size: 1.25rem;
+  }
+  
+  .chat-panels {
+    /* Stack panels vertically on mobile */
+    grid-template-columns: 1fr;
+  }
+  
+  .model-toggles {
+    flex-direction: column;
+  }
+  
+  .input-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .container {
+    padding: var(--spacing-sm);
+  }
+  
+  .header {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+  
+  .settings-content {
+    padding: var(--spacing-lg);
+  }
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================
+*/
+.hidden {
+  display: none !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mt-sm {
+  margin-top: var(--spacing-sm);
+}
+
+.mt-md {
+  margin-top: var(--spacing-md);
+}
+
+.mt-lg {
+  margin-top: var(--spacing-lg);
+}
